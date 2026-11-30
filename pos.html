@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1556b8">
+<title>Daily Billing</title>
+<link rel="manifest" href="./pos.webmanifest">
+<style>
+:root{--blue:#1556b8;--blue2:#2876df;--navy:#103d80;--pale:#eaf2ff;--ink:#202b3c;--muted:#718096;--bg:#f3f6fb;--line:#e5ebf3;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#10499e,#2876df);color:#fff;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 15px #123d792b}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:50px;height:50px;flex:0 0 50px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.brand h1{font-size:22px;margin:0;color:#fff;overflow-wrap:anywhere}.brand small{display:block;color:#e2edff;margin-top:4px;font-size:12px}
+#today{text-align:right;font-size:12px;color:#eaf2ff}
+main{max-width:1180px;margin:auto;padding:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 4px 16px #193b6710}
+h2,h3{margin:0 0 13px}.section-title{font-size:19px}.overview-title{font-size:21px;margin-bottom:15px}
+input,select,button{font:inherit;padding:10px;border-radius:9px;border:1px solid #dce3ed;max-width:100%}
+input,select{background:#fff;color:var(--ink)}button{background:var(--blue);color:#fff;border:0;cursor:pointer;font-weight:700}button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#66758a}button.danger{background:#c62828}
+.dashboard-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.dash-card{background:#fff;border:1px solid #e3ebf7;border-radius:14px;padding:15px;min-height:116px;box-shadow:0 3px 12px #193b6708}
+.dash-icon{width:36px;height:36px;border-radius:11px;background:var(--pale);display:grid;place-items:center;font-size:19px}
+.dash-card strong{display:block;color:var(--blue);font-size:24px;margin:9px 0 4px;overflow-wrap:anywhere}.dash-card small{color:var(--muted);font-size:12px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quick-btn{min-height:82px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;background:linear-gradient(120deg,#1556b8,#2876df)}
+.quick-btn.alt{background:#eaf2ff;color:#1556b8;border:1px solid #cfe0fb}
+.quick-btn span{font-size:24px}
+.management-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.manage-btn{min-height:78px;background:#f4f8ff;color:#174d9c;border:1px solid #dce9fc;border-radius:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.item strong{display:block;margin-bottom:8px;overflow-wrap:anywhere}.item button{width:100%;margin-top:7px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:9px;margin:10px 0}.line>label{flex:1}
+.total{font-size:22px;font-weight:bold;color:var(--blue)}input[type=number]{width:105px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.order-list{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 9px}
+.order-tab{min-width:135px;text-align:left;background:#f0f5fd;color:#25364d;border:2px solid transparent;padding:10px;border-radius:12px}
+.order-tab.active{border-color:var(--blue);background:#eaf2ff}.order-tab small{display:block;color:#66758a;font-weight:normal;margin-top:4px}.tab-close{float:right;color:#b00020;font-size:18px;line-height:15px;padding-left:8px}
+.empty{padding:16px;background:#f7f9fc;border-radius:10px;color:#718096;text-align:center}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.report-card{background:#f1f6ff;border:1px solid #dce9fc;border-radius:11px;padding:12px;color:#34577f}.report-card strong{display:block;font-size:20px;margin-top:6px;color:var(--blue)}
+.receipt-table{width:100%;border-collapse:collapse;font-size:13px}.receipt-table th,.receipt-table td{padding:7px 3px;border-bottom:1px dashed #aaa;text-align:left}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:800px){.dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:600px){header{padding:14px}.brand h1{font-size:20px}main{padding:10px}.panel{padding:14px}.management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#today{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="brand-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="43" height="43"><rect x="13" y="5" width="38" height="53" rx="5" fill="#1556b8"/><path d="M21 17h22M21 23h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="32" y="47" text-anchor="middle" font-size="27" font-weight="bold" fill="#fff">₹</text></svg></div>
+  <div><h1 id="restaurantHeader">Daily Billing</h1><small>Smart POS for Your Business</small></div>
+ </div>
+ <div id="today"></div>
+</header>
+<main>
+<section class="panel">
+ <h2 class="overview-title">📊 Dashboard Overview</h2>
+ <div class="dashboard-cards">
+  <div class="dash-card"><div class="dash-icon">💰</div><strong id="dashSales">₹0.00</strong><small>Today's Sales</small></div>
+  <div class="dash-card"><div class="dash-icon">🧾</div><strong id="dashOrders">0</strong><small>Total Orders</small></div>
+  <div class="dash-card"><div class="dash-icon">🪑</div><strong id="dashTables">0 / 10</strong><small>Occupied Tables</small></div>
+  <div class="dash-card"><div class="dash-icon">⏰</div><strong id="dashOpen">0</strong><small>Open Bills</small></div>
+ </div>
+ <h3 class="section-title">⚡ Quick Actions</h3>
+ <div class="quick-grid">
+  <button class="quick-btn" onclick="createOrder('Dine-in')"><span>🍽️</span>New Dine-in</button>
+  <button class="quick-btn alt" onclick="createOrder('Takeaway / Parcel')"><span>🛍️</span>Takeaway / Parcel</button>
+ </div>
+</section>
+<section class="panel">
+ <h3 class="section-title">⚙️ Management</h3>
+ <div class="management-grid">
+  <button class="manage-btn" onclick="showHistory()">🧾<br>Bill History</button>
+  <button class="manage-btn" onclick="showDailySales()">📈<br>Daily Sales</button>
+  <button class="manage-btn" onclick="manageMenu()">🍔<br>Manage Menu</button>
+  <button class="manage-btn" onclick="showSettings()">🏪<br>Restaurant Settings</button>
+ </div>
+ <p><small>Take a Bite, Feel the Happiness!</small></p>
+</section>
+<section class="panel">
+ <div class="line"><h3 style="margin:0">Open Orders</h3><small id="openCount"></small></div>
+ <div id="orderTabs" class="order-list"></div><div id="noOrders" class="empty" hidden>No open orders. Tap New Dine-in or New Takeaway to start.</div>
+</section>
+<div class="layout">
+ <section class="panel"><h3>Menu</h3><input id="search" placeholder="Search menu..." oninput="renderMenu()" style="width:100%;margin-bottom:12px"><div id="menu" class="menu"></div></section>
+ <section class="panel"><h3 id="currentTitle">Current Order</h3><div id="orderEditor"><div class="empty">Create or select an open order to start billing.</div></div></section>
+</div>
+<div id="extra"></div>
+</main>
+<script>
+"use strict";
+const defaultMenu=[{name:"Veg Sandwich",price:60},{name:"Cheese Sandwich",price:90},{name:"Grilled Sandwich",price:80},{name:"Veg Pizza",price:120},{name:"Cheese Pizza",price:150},{name:"French Fries",price:70},{name:"Burger",price:80},{name:"Vada Pav",price:20},{name:"Tea",price:15},{name:"Coffee",price:25}];
+function readStored(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}}
+let menuItems=readStored("ob_menu",null)||defaultMenu,bills=readStored("ob_bills",[]),openOrders=readStored("ob_open_orders",[]),activeOrderId=localStorage.getItem("ob_active_order")||null,restaurantName=localStorage.getItem("ob_restaurant_name")||"Daily Billing",billCounter=Number(localStorage.getItem("ob_bill_counter")||0);
+if(!Array.isArray(menuItems))menuItems=defaultMenu;if(!Array.isArray(bills))bills=[];if(!Array.isArray(openOrders))openOrders=[];
+openOrders.forEach(o=>{if(!Array.isArray(o.cart))o.cart=[];if(o.discountPercent===undefined){const s=o.cart.reduce((a,x)=>a+(+x.price||0)*(+x.qty||0),0);o.discountPercent=s>0?Math.min(100,(+o.discount||0)/s*100):0;delete o.discount}if(!o.payment)o.payment="Cash"});
+function money(n){return "₹"+Number(n||0).toFixed(2)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveMenu(){localStorage.setItem("ob_menu",JSON.stringify(menuItems))}
+function saveBills(){localStorage.setItem("ob_bills",JSON.stringify(bills))}
+function saveOrders(){localStorage.setItem("ob_open_orders",JSON.stringify(openOrders));if(activeOrderId)localStorage.setItem("ob_active_order",activeOrderId);else localStorage.removeItem("ob_active_order")}
+function currentOrder(){return openOrders.find(o=>o.id===activeOrderId)||null}
+function orderLabel(o){return o.type==="Dine-in"?(o.table||"Dine-in"):(o.table||"Takeaway")}
+function totalDiscount(o){const s=o.cart.reduce((a,x)=>a+(+x.price||0)*(+x.qty||0),0);return Math.round(s*Math.max(0,Math.min(100,+o.discountPercent||0)))/100}
+function updateRestaurantHeader(){document.title=restaurantName+" POS";document.getElementById("restaurantHeader").textContent=restaurantName}
+function updateBillCounter(){const highest=bills.reduce((m,b)=>{const x=String(b.billNo||"").match(/OB-(\d+)/);return x?Math.max(m,+x[1]):m},0);billCounter=Math.max(billCounter,highest);localStorage.setItem("ob_bill_counter",String(billCounter))}
+function nextBillNumber(){updateBillCounter();billCounter++;localStorage.setItem("ob_bill_counter",String(billCounter));return "OB-"+String(billCounter).padStart(4,"0")}
+function createOrder(type){const id="OB-"+Date.now()+"-"+Math.floor(Math.random()*1000);let label;if(type==="Dine-in"){label=prompt("Enter table name or number:","Table "+(openOrders.filter(o=>o.type==="Dine-in").length+1));if(label===null)return;label=label.trim()||"Dine-in"}else label="Parcel "+(openOrders.filter(o=>o.type!=="Dine-in").length+1);openOrders.unshift({id,type,table:label,cart:[],discountPercent:0,payment:"Cash",createdAt:new Date().toISOString()});activeOrderId=id;saveOrders();renderAll()}
+function selectOrder(id){activeOrderId=id;saveOrders();renderAll()}
+function closeEmptyOrder(id){const o=openOrders.find(x=>x.id===id);if(!o)return;if(o.cart.length&&!confirm("Delete this unfinished order?"))return;openOrders=openOrders.filter(x=>x.id!==id);if(activeOrderId===id)activeOrderId=openOrders[0]?.id||null;saveOrders();renderAll()}
+function renderTabs(){document.getElementById("openCount").textContent=openOrders.length+" open";document.getElementById("noOrders").hidden=openOrders.length!==0;document.getElementById("orderTabs").innerHTML=openOrders.map(o=>{const s=o.cart.reduce((a,x)=>a+x.price*x.qty,0);return `<button class="order-tab ${o.id===activeOrderId?"active":""}" onclick="selectOrder('${esc(o.id)}')"><span class="tab-close" onclick="event.stopPropagation();closeEmptyOrder('${esc(o.id)}')">×</span><strong>${esc(orderLabel(o))}</strong><small>${esc(o.type)} · ${o.cart.length} item type(s)</small><small>${money(Math.max(0,s-totalDiscount(o)))}</small></button>`}).join("")}
+function renderMenu(){const q=document.getElementById("search").value.toLowerCase();document.getElementById("menu").innerHTML=menuItems.filter(x=>String(x.name).toLowerCase().includes(q)).map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="line">${money(x.price)}</div><button onclick="addItem(${menuItems.indexOf(x)})" ${currentOrder()?"":"disabled"}>Add to Order</button></div>`).join("")||'<div class="empty">No menu items found.</div>'}
+function addItem(i){const o=currentOrder();if(!o){alert("Create or select an order first.");return}const x=menuItems[i];if(!x)return;const f=o.cart.find(y=>y.name===x.name);if(f)f.qty++;else o.cart.push({...x,qty:1});saveOrders();renderAll()}
+function changeQty(i,n){const o=currentOrder();if(!o)return;o.cart[i].qty+=n;if(o.cart[i].qty<=0)o.cart.splice(i,1);saveOrders();renderAll()}
+function removeItem(i){const o=currentOrder();if(!o)return;o.cart.splice(i,1);saveOrders();renderAll()}
+function updateDiscount(v){const o=currentOrder();if(!o)return;o.discountPercent=Math.max(0,Math.min(100,+v||0));saveOrders();renderTabs();renderTotals()}
+function updatePayment(v){const o=currentOrder();if(o){o.payment=v;saveOrders()}}
+function updateOrderLabel(v){const o=currentOrder();if(!o)return;o.table=v;saveOrders();renderTabs();document.getElementById("currentTitle").textContent=orderLabel(o)}
+function clearCurrentOrder(){const o=currentOrder();if(o&&confirm("Clear all items from this order?")){o.cart=[];o.discountPercent=0;saveOrders();renderAll()}}
+function renderTotals(){const o=currentOrder();if(!o)return;const s=o.cart.reduce((a,x)=>a+x.price*x.qty,0);document.getElementById("subtotal").textContent=money(s);document.getElementById("discountAmount").textContent=money(totalDiscount(o));document.getElementById("total").textContent=money(s-totalDiscount(o))}
+function renderEditor(){const o=currentOrder(),el=document.getElementById("orderEditor");if(!o){document.getElementById("currentTitle").textContent="Current Order";el.innerHTML='<div class="empty">Create or select an open order to start billing.</div>';return}document.getElementById("currentTitle").textContent=orderLabel(o);el.innerHTML=`<div class="line"><label>Order type</label><strong>${esc(o.type)}</strong></div><div class="line"><label>Table / Order name</label><input value="${esc(o.table)}" onchange="updateOrderLabel(this.value)" style="width:60%"></div><div id="cart">${o.cart.length?o.cart.map((x,i)=>`<div class="line"><div><strong>${esc(x.name)}</strong><br><small>${money(x.price)} each</small></div><div class="actions"><button onclick="changeQty(${i},-1)">−</button><strong>${x.qty}</strong><button onclick="changeQty(${i},1)">+</button><button class="danger" onclick="removeItem(${i})">×</button></div></div>`).join(""):'<small>No items added yet. Select items from the menu.</small>'}</div><hr><div class="line"><label>Discount (%)</label><input type="number" min="0" max="100" step="0.5" value="${+o.discountPercent||0}" onchange="updateDiscount(this.value)"></div><div class="line"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div><div class="line"><span>Discount amount</span><strong id="discountAmount">₹0.00</strong></div><div class="line total"><span>Total</span><span id="total">₹0.00</span></div><div class="line"><label>Payment</label><select onchange="updatePayment(this.value)"><option ${o.payment==="Cash"?"selected":""}>Cash</option><option ${o.payment==="UPI"?"selected":""}>UPI</option><option ${o.payment==="Card"?"selected":""}>Card</option></select></div><div class="actions"><button onclick="checkout()">Complete Payment</button><button class="secondary" onclick="clearCurrentOrder()">Clear Order</button></div>`;renderTotals()}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function billDateKey(b){if(b.timestamp){const d=new Date(+b.timestamp);if(!isNaN(d))return dateKey(d)}const d=new Date(b.date);return !isNaN(d)?dateKey(d):""}
+function updateDashboard(){const today=dateKey(new Date()),day=bills.filter(b=>billDateKey(b)===today),sales=day.reduce((s,b)=>s+(+b.total||0),0),tables=new Set(openOrders.filter(o=>o.type==="Dine-in").map(o=>String(o.table||"").trim().toLowerCase()).filter(Boolean)).size;document.getElementById("dashSales").textContent=money(sales);document.getElementById("dashOrders").textContent=day.length;document.getElementById("dashTables").textContent=Math.min(tables,10)+" / 10";document.getElementById("dashOpen").textContent=openOrders.length}
+function renderAll(){renderTabs();renderEditor();renderMenu();updateDashboard()}
+function checkout(){const o=currentOrder();if(!o||!o.cart.length){alert("Please add items first.");return}const subtotal=o.cart.reduce((s,x)=>s+x.price*x.qty,0),discount=totalDiscount(o),bill={id:Date.now(),timestamp:Date.now(),billNo:nextBillNumber(),date:new Date().toLocaleString("en-IN"),type:o.type,table:o.table,items:o.cart.map(x=>({...x})),subtotal,discountPercent:+o.discountPercent||0,discount,total:Math.max(0,subtotal-discount),payment:o.payment};bills.unshift(bill);saveBills();openOrders=openOrders.filter(x=>x.id!==o.id);activeOrderId=openOrders[0]?.id||null;saveOrders();renderAll();alert("Payment completed!\nBill No: "+bill.billNo+"\nTotal: "+money(bill.total));printBill(bill)}
+function printBill(b){if(!b){alert("Bill not found.");return}const w=window.open("","_blank","width=450,height=700");if(!w){alert("Please allow pop-ups to print the receipt.");return}const items=Array.isArray(b.items)?b.items:[];w.document.open();w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(restaurantName)} Receipt</title><style>body{font-family:Arial;padding:15px;color:#222;max-width:420px;margin:auto}h2,p{text-align:center;margin:7px 0}.muted{font-size:12px;color:#555}hr{border:0;border-top:1px dashed #777;margin:12px 0}.row{display:flex;justify-content:space-between;gap:10px;margin:9px 0}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 3px;border-bottom:1px dashed #aaa;text-align:left}th:last-child,td:last-child{text-align:right}.grand{font-size:18px;font-weight:bold}@media print{body{padding:5px}}</style></head><body><h2>${esc(restaurantName.toUpperCase())}</h2><p class="muted">Take a Bite, Feel the Happiness!</p><hr><p><b>Bill No: ${esc(b.billNo||"Old Bill")}</b></p><p class="muted">${esc(b.date||"")}</p><p class="muted">${esc(b.type||"")} - ${esc(b.table||"")}</p><hr><table><thead><tr><th>Item Name</th><th>Item Price</th><th>Total Amount</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.name)} × ${+x.qty||0}</td><td>${money(x.price)}</td><td>${money((+x.price||0)*(+x.qty||0))}</td></tr>`).join("")}</tbody></table><hr><div class="row"><b>Subtotal</b><b>${money(b.subtotal)}</b></div><div class="row"><span>Discount (${+b.discountPercent||0}%)</span><span>${money(b.discount)}</span></div><div class="row grand"><span>Grand Total</span><span>${money(b.total)}</span></div><p class="muted">Payment: ${esc(b.payment||"")}</p><hr><p>Thank you! Visit again ❤️</p><script>window.onload=function(){window.print()}<\/script></body></html>`);w.document.close()}
+function printBillById(id){printBill(bills.find(x=>+x.id===+id))}
+function showDailySales(selected=dateKey(new Date())){const day=bills.filter(b=>billDateKey(b)===selected),total=day.reduce((s,b)=>s+(+b.total||0),0),sub=day.reduce((s,b)=>s+(+b.subtotal||0),0),disc=day.reduce((s,b)=>s+(+b.discount||0),0),pay={Cash:0,UPI:0,Card:0};day.forEach(b=>{if(pay[b.payment]!==undefined)pay[b.payment]+=(+b.total||0)});document.getElementById("extra").innerHTML=`<section class="panel"><div class="line"><h3>Daily Sales Report</h3><button class="secondary" onclick="closeExtra()">Close</button></div><div class="line"><label>Select Date</label><input type="date" value="${esc(selected)}" onchange="showDailySales(this.value)"></div><div class="report-grid"><div class="report-card">Total Sales<strong>${money(total)}</strong></div><div class="report-card">Completed Bills<strong>${day.length}</strong></div><div class="report-card">Cash Sales<strong>${money(pay.Cash)}</strong></div><div class="report-card">UPI Sales<strong>${money(pay.UPI)}</strong></div><div class="report-card">Card Sales<strong>${money(pay.Card)}</strong></div><div class="report-card">Total Discounts<strong>${money(disc)}</strong></div></div><div class="line"><span>Sales Before Discount</span><strong>${money(sub)}</strong></div><hr><h3>Completed Bills</h3>${day.length?day.map(b=>`<div class="line"><div><strong>${esc(b.billNo||"Old Bill")} · ${money(b.total)}</strong><br><small>${esc(b.date)} · ${esc(b.type)} · ${esc(b.payment)}</small></div><button onclick="printBillById(${+b.id})">Print</button></div>`).join(""):'<div class="empty">No completed bills for this date.</div>'}</section>`}
+function showHistory(){document.getElementById("extra").innerHTML=`<section class="panel"><div class="line"><h3>Bill History</h3><button class="secondary" onclick="closeExtra()">Close</button></div>${bills.length?bills.map(b=>`<div class="line"><div><strong>${esc(b.billNo||"Old Bill")} · ${money(b.total)}</strong><br><small>${esc(b.date)} · ${esc(b.type)} · ${esc(b.payment)}</small></div><button onclick="printBillById(${+b.id})">Print</button></div>`).join(""):'<div class="empty">No bills yet.</div>'}</section>`}
+function showSettings(){document.getElementById("extra").innerHTML=`<section class="panel"><div class="line"><h3>Restaurant Settings</h3><button class="secondary" onclick="closeExtra()">Close</button></div><label>Restaurant Name</label><div class="line"><input id="restaurantInput" value="${esc(restaurantName)}" placeholder="Enter restaurant name" style="flex:1;min-width:0"><button onclick="saveRestaurantName()">Save</button></div><small>Your restaurant name appears in the app header and printed receipts.</small></section>`}
+function saveRestaurantName(){const n=document.getElementById("restaurantInput").value.trim();if(!n){alert("Please enter a restaurant name.");return}restaurantName=n;localStorage.setItem("ob_restaurant_name",n);updateRestaurantHeader();alert("Restaurant name updated!");showSettings()}
+function closeExtra(){document.getElementById("extra").innerHTML=""}
+function manageMenu(){document.getElementById("extra").innerHTML=`<section class="panel"><div class="line"><h3>Manage Menu</h3><button class="secondary" onclick="closeExtra()">Close</button></div><div class="line" style="flex-wrap:wrap"><input id="newName" placeholder="Item name" style="flex:1;min-width:130px"><input id="newPrice" type="number" min="0" placeholder="Price ₹"><button onclick="addMenuItem()">Add Item</button></div><hr><div id="menuManage"></div></section>`;renderManageMenu()}
+function addMenuItem(){const n=document.getElementById("newName").value.trim(),p=Number(document.getElementById("newPrice").value);if(!n||!Number.isFinite(p)||p<=0){alert("Enter a valid item name and price.");return}menuItems.push({name:n,price:p});saveMenu();renderMenu();document.getElementById("newName").value="";document.getElementById("newPrice").value="";renderManageMenu()}
+function renderManageMenu(){const el=document.getElementById("menuManage");if(!el)return;el.innerHTML=menuItems.map((x,i)=>`<div class="line"><span>${esc(x.name)} — ${money(x.price)}</span><div class="actions"><button class="secondary" onclick="editMenuItem(${i})">Edit</button><button class="danger" onclick="deleteMenuItem(${i})">Delete</button></div></div>`).join("")||'<div class="empty">Menu is empty.</div>'}
+function editMenuItem(i){const n=prompt("Item name:",menuItems[i].name);if(n===null)return;const p=prompt("Price:",menuItems[i].price);if(p===null)return;if(!n.trim()||!Number.isFinite(+p)||+p<=0){alert("Invalid name or price.");return}menuItems[i]={name:n.trim(),price:+p};saveMenu();renderMenu();renderManageMenu()}
+function deleteMenuItem(i){if(confirm("Delete "+menuItems[i].name+"?")){menuItems.splice(i,1);saveMenu();renderMenu();renderManageMenu()}}
+document.getElementById("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+if(!openOrders.length)activeOrderId=null;else if(!openOrders.some(o=>o.id===activeOrderId))activeOrderId=openOrders[0].id;
+updateBillCounter();updateRestaurantHeader();saveOrders();renderAll();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./pos-sw.js").catch(e=>console.error("Service worker error:",e)));
+</script>
+</body>
+</html>
